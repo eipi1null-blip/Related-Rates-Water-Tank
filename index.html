@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Related Rates Cone Filling Applet</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #30323a;
+      --muted: #646a76;
+      --panel: #e8edf7;
+      --line: #5f74ad;
+      --blue: #24458f;
+      --water: rgba(79, 181, 220, 0.34);
+      --water-line: #33a8ca;
+      --accent: #7b45ad;
+      --answer: #1f746b;
+      --warn: #a63c50;
+      --paper: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: #f4f6f9;
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 12px;
+    }
+
+    .applet {
+      width: min(1220px, 100%);
+      min-height: min(790px, calc(100vh - 24px));
+      display: grid;
+      grid-template-columns: minmax(500px, 1.05fr) minmax(390px, 0.95fr);
+      border: 2px solid #888d95;
+      background: var(--paper);
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(35, 42, 60, 0.14);
+    }
+
+    .visual {
+      display: grid;
+      grid-template-rows: auto minmax(460px, 1fr) auto;
+      background: #fff;
+    }
+
+    .problem {
+      padding: clamp(18px, 2.5vw, 30px);
+      border-bottom: 4px solid var(--line);
+      font: 700 clamp(1.2rem, 2.2vw, 2rem) Georgia, "Times New Roman", serif;
+      line-height: 1.35;
+    }
+
+    .canvas-wrap {
+      min-height: 460px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      padding: 22px 30px;
+      border-top: 4px solid var(--line);
+      background: var(--panel);
+    }
+
+    label {
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .side {
+      display: grid;
+      align-content: start;
+      gap: 16px;
+      padding: clamp(22px, 3vw, 38px);
+      background: var(--panel);
+      border-left: 4px solid var(--line);
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font: 700 clamp(1.35rem, 2.3vw, 2.05rem) Georgia, "Times New Roman", serif;
+    }
+
+    h2 {
+      font: 700 clamp(1.02rem, 1.6vw, 1.25rem) Georgia, "Times New Roman", serif;
+    }
+
+    .card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid #c7d0e2;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .math {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(1.15rem, 1.9vw, 1.45rem);
+      line-height: 1.35;
+    }
+
+    .frac {
+      display: inline-grid;
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-items: center;
+      vertical-align: middle;
+      line-height: 1;
+      font-style: normal;
+    }
+
+    .frac .top-frac {
+      width: 100%;
+      padding: 0 7px 4px;
+      border-bottom: 2px solid currentColor;
+      text-align: center;
+    }
+
+    .frac .bottom-frac {
+      padding: 4px 7px 0;
+      text-align: center;
+    }
+
+    .values {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .value {
+      padding: 10px;
+      border: 1px solid #d7dce8;
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    .value strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .answer {
+      padding: 14px;
+      border-left: 5px solid var(--answer);
+      background: #fff;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .answer.off-target {
+      border-left-color: var(--accent);
+    }
+
+    .muted {
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.98rem;
+    }
+
+    button {
+      width: fit-content;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--blue);
+      font: 700 0.95rem Arial, Helvetica, sans-serif;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 900px) {
+      body { padding: 8px; }
+      .applet { grid-template-columns: 1fr; }
+      .side {
+        border-left: 0;
+        border-top: 4px solid var(--line);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .values { grid-template-columns: 1fr; }
+      .problem,
+      .controls,
+      .side { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="applet" aria-label="Related rates cone filling applet">
+    <section class="visual">
+      <div class="problem">
+        An open cone of height 10 cm and base radius 5 cm is filled at
+        1.5 cm<sup>3</sup>/s. When the water height is 5 cm, how fast is the water level rising?
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="diagram"></canvas>
+      </div>
+      <section class="controls">
+        <label for="heightSlider">Water height h: <span id="heightLabel">0.5 cm</span></label>
+        <input id="heightSlider" type="range" min="0.5" max="10" step="0.1" value="0.5">
+        <div class="button-row">
+          <button class="primary" id="targetBtn" type="button">Set h = 5 cm</button>
+          <button id="animateBtn" type="button">Animate filling</button>
+        </div>
+      </section>
+    </section>
+
+    <aside class="side">
+      <h1>Related Rates: Filling a Cone</h1>
+
+      <section class="card">
+        <h2>Similar triangles</h2>
+        <div class="math"><span class="frac"><span class="top-frac">r</span><span class="bottom-frac">h</span></span> = <span class="frac"><span class="top-frac">5</span><span class="bottom-frac">10</span></span> = <span class="frac"><span class="top-frac">1</span><span class="bottom-frac">2</span></span></div>
+        <div class="math">r = <span class="frac"><span class="top-frac">h</span><span class="bottom-frac">2</span></span></div>
+      </section>
+
+      <section class="card">
+        <h2>Volume in terms of h</h2>
+        <div class="math">V = <span class="frac"><span class="top-frac">1</span><span class="bottom-frac">3</span></span>πr²h</div>
+        <div class="math">V = <span class="frac"><span class="top-frac">1</span><span class="bottom-frac">3</span></span>π(<span class="frac"><span class="top-frac">h</span><span class="bottom-frac">2</span></span>)²h = <span class="frac"><span class="top-frac">πh³</span><span class="bottom-frac">12</span></span></div>
+      </section>
+
+      <section class="card">
+        <h2>Differentiate with respect to time</h2>
+        <div class="math"><span class="frac"><span class="top-frac">dV</span><span class="bottom-frac">dt</span></span> = <span class="frac"><span class="top-frac">π</span><span class="bottom-frac">4</span></span>h²<span class="frac"><span class="top-frac">dh</span><span class="bottom-frac">dt</span></span></div>
+        <div class="math"><span class="frac"><span class="top-frac">dh</span><span class="bottom-frac">dt</span></span> = <span class="frac"><span class="top-frac">4(dV/dt)</span><span class="bottom-frac">πh²</span></span></div>
+      </section>
+
+      <section class="values">
+        <div class="value">
+          <strong>Water radius r</strong>
+          <span id="radiusValue">2.5 cm</span>
+        </div>
+        <div class="value">
+          <strong>dV/dt</strong>
+          <span>1.5 cm³/s</span>
+        </div>
+        <div class="value">
+          <strong>Water volume V</strong>
+          <span id="volumeValue">32.72 cm³</span>
+        </div>
+        <div class="value">
+          <strong>dh/dt</strong>
+          <span id="rateValue">0.0764 cm/s</span>
+        </div>
+      </section>
+
+      <div class="answer" id="answerBox">
+        At h = 5 cm, <span class="math"><span class="frac"><span class="top-frac">dh</span><span class="bottom-frac">dt</span></span> = <span class="frac"><span class="top-frac">6</span><span class="bottom-frac">25π</span></span> ≈ 0.0764</span> cm/s.
+      </div>
+
+      <p class="muted">As h gets larger, the same incoming volume is spread across a wider circular surface, so the height rises more slowly.</p>
+    </aside>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#diagram");
+    const ctx = canvas.getContext("2d");
+    const heightSlider = document.querySelector("#heightSlider");
+    const heightLabel = document.querySelector("#heightLabel");
+    const radiusValue = document.querySelector("#radiusValue");
+    const volumeValue = document.querySelector("#volumeValue");
+    const rateValue = document.querySelector("#rateValue");
+    const answerBox = document.querySelector("#answerBox");
+    const targetBtn = document.querySelector("#targetBtn");
+    const animateBtn = document.querySelector("#animateBtn");
+
+    const cone = {
+      H: 10,
+      R: 5,
+      dVdt: 1.5
+    };
+
+    const state = {
+      h: 0.5,
+      width: 0,
+      height: 0,
+      dpr: 1,
+      animating: false,
+      animationId: 0,
+      dripAnimationId: 0,
+      drips: []
+    };
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function radiusForHeight(h) {
+      return h / 2;
+    }
+
+    function volumeForHeight(h) {
+      return Math.PI * h * h * h / 12;
+    }
+
+    function dhdtForHeight(h) {
+      return 4 * cone.dVdt / (Math.PI * h * h);
+    }
+
+    function format(value, places = 2) {
+      return Number(value.toFixed(places)).toString();
+    }
+
+    function fracHtml(top, bottom) {
+      return `<span class="frac"><span class="top-frac">${top}</span><span class="bottom-frac">${bottom}</span></span>`;
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      state.dpr = window.devicePixelRatio || 1;
+      state.width = Math.max(430, Math.round(rect.width));
+      state.height = Math.max(440, Math.round(rect.height));
+      canvas.width = Math.round(state.width * state.dpr);
+      canvas.height = Math.round(state.height * state.dpr);
+      ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+      render();
+    }
+
+    function render() {
+      updateText();
+      draw();
+    }
+
+    function updateText() {
+      const h = state.h;
+      const r = radiusForHeight(h);
+      const volume = volumeForHeight(h);
+      const rate = dhdtForHeight(h);
+
+      heightLabel.textContent = `${format(h, 1)} cm`;
+      radiusValue.textContent = `${format(r, 2)} cm`;
+      volumeValue.textContent = `${format(volume, 2)} cm³`;
+      rateValue.textContent = `${format(rate, 4)} cm/s`;
+
+      if (Math.abs(h - 5) < 0.05) {
+        answerBox.classList.remove("off-target");
+        answerBox.innerHTML = `At h = 5 cm, <span class="math">${fracHtml("dh", "dt")} = ${fracHtml("6", "25π")} ≈ 0.0764</span> cm/s.`;
+      } else {
+        answerBox.classList.add("off-target");
+        answerBox.innerHTML = `At h = ${format(h, 1)} cm, <span class="math">${fracHtml("dh", "dt")} ≈ ${format(rate, 4)}</span> cm/s. Move to h = 5 cm for the asked value.`;
+      }
+    }
+
+    function draw() {
+      const w = state.width;
+      const hCanvas = state.height;
+      ctx.clearRect(0, 0, w, hCanvas);
+
+      const cx = w * 0.52;
+      const topY = hCanvas * 0.14;
+      const tipY = hCanvas * 0.86;
+      const coneHeightPx = tipY - topY;
+      const topRx = Math.min(w * 0.31, 220);
+      const topRy = topRx * 0.22;
+      const waterT = state.h / cone.H;
+      const waterY = tipY - waterT * coneHeightPx;
+      const waterRx = topRx * waterT;
+      const waterRy = topRy * waterT;
+      const spigotX = cx - 18;
+      const spigotY = topY - topRy * 2.3;
+
+      drawSpigot(spigotX, spigotY, waterY, cx);
+      ctx.save();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = cssVar("--blue");
+      ctx.fillStyle = "rgba(255,255,255,0.2)";
+
+      ctx.beginPath();
+      ctx.ellipse(cx, topY, topRx, topRy, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - topRx, topY);
+      ctx.lineTo(cx, tipY);
+      ctx.lineTo(cx + topRx, topY);
+      ctx.stroke();
+      ctx.restore();
+
+      drawWater(cx, waterY, waterRx, waterRy, tipY);
+      drawMeasurements(cx, topY, tipY, topRx, topRy, waterY, waterRx, waterRy);
+    }
+
+    function drawSpigot(x, y, waterY, tankX) {
+      ctx.save();
+      const metal = ctx.createLinearGradient(x - 124, y - 24, x + 42, y + 48);
+      metal.addColorStop(0, "#f8fafc");
+      metal.addColorStop(0.22, "#aeb8c5");
+      metal.addColorStop(0.48, "#eef2f6");
+      metal.addColorStop(0.72, "#7d8998");
+      metal.addColorStop(1, "#f7f9fb");
+      const darkMetal = "#48505a";
+      const nozzleX = tankX;
+      const nozzleY = y + 46;
+
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = "#eef2f7";
+      ctx.strokeStyle = darkMetal;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(x - 124, y - 28, 34, 56, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = metal;
+      ctx.strokeStyle = darkMetal;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(x - 96, y - 12, 84, 24, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x - 18, y);
+      ctx.bezierCurveTo(x + 32, y - 2, tankX + 34, y + 16, tankX + 16, y + 42);
+      ctx.bezierCurveTo(tankX + 10, y + 49, tankX + 5, y + 50, nozzleX, nozzleY);
+      ctx.lineWidth = 18;
+      ctx.strokeStyle = metal;
+      ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = darkMetal;
+      ctx.stroke();
+
+      const nozzleGradient = ctx.createLinearGradient(nozzleX - 16, nozzleY, nozzleX + 16, nozzleY + 34);
+      nozzleGradient.addColorStop(0, "#f7f9fb");
+      nozzleGradient.addColorStop(0.55, "#8c98a7");
+      nozzleGradient.addColorStop(1, "#f0f4f8");
+      ctx.fillStyle = nozzleGradient;
+      ctx.strokeStyle = darkMetal;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(nozzleX - 15, nozzleY - 3, 30, 28, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#2f3944";
+      ctx.beginPath();
+      ctx.ellipse(nozzleX, nozzleY + 25, 10, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(x - 52, y - 24);
+      ctx.fillStyle = "#c5cdd8";
+      ctx.strokeStyle = darkMetal;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-32, -5, 64, 10, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(-5, -28, 10, 56, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#6b55ca";
+      ctx.beginPath();
+      ctx.arc(0, 0, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = "700 18px Arial, Helvetica, sans-serif";
+      ctx.fillStyle = "#3f4148";
+      ctx.fillText("1.5 cm³/s", x - 124, y - 42);
+
+      const streamGradient = ctx.createLinearGradient(nozzleX - 8, nozzleY + 28, nozzleX + 8, waterY - 8);
+      streamGradient.addColorStop(0, "rgba(62, 172, 210, 0.82)");
+      streamGradient.addColorStop(0.5, "rgba(153, 221, 239, 0.54)");
+      streamGradient.addColorStop(1, "rgba(62, 172, 210, 0.72)");
+      ctx.fillStyle = "rgba(79, 181, 220, 0.74)";
+      if (state.animating) {
+        ctx.strokeStyle = streamGradient;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(nozzleX, nozzleY + 28);
+        ctx.bezierCurveTo(nozzleX - 3, nozzleY + 82, nozzleX + 4, waterY - 54, tankX, waterY - 9);
+        ctx.stroke();
+
+        const pulse = (Date.now() / 150) % 1;
+        for (let i = 0; i < 11; i += 1) {
+          const t = (pulse + i / 11) % 1;
+          const dropY = nozzleY + 38 + (waterY - nozzleY - 56) * t;
+          const sway = Math.sin(t * Math.PI * 4) * 3;
+          const size = 2.2 + 2.5 * (1 - Math.abs(t - 0.5));
+          ctx.beginPath();
+          ctx.ellipse(tankX + sway, dropY, size * 0.75, size * 1.25, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawSplash(tankX, waterY);
+      } else {
+        drawSliderDrips(tankX, nozzleY, waterY);
+      }
+      ctx.restore();
+    }
+
+    function spawnSliderDrips() {
+      const now = Date.now();
+      for (let i = 0; i < 9; i += 1) {
+        state.drips.push({
+          born: now + i * 55,
+          duration: 700 + i * 20,
+          offset: (Math.random() - 0.5) * 10,
+          size: 2.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function drawSliderDrips(x, nozzleY, waterY) {
+      const now = Date.now();
+      state.drips = state.drips.filter(drop => now < drop.born + drop.duration);
+
+      if (!state.drips.length) return;
+
+      let shouldSplash = false;
+      state.drips.forEach(drop => {
+        if (now < drop.born) return;
+        const t = Math.min(1, (now - drop.born) / drop.duration);
+        const eased = t * t * (3 - 2 * t);
+        const dropY = nozzleY + 36 + (waterY - nozzleY - 44) * eased;
+        const sway = Math.sin(t * Math.PI * 2) * drop.offset;
+        ctx.beginPath();
+        ctx.ellipse(x + sway, dropY, drop.size * 0.72, drop.size * 1.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (t > 0.82) shouldSplash = true;
+      });
+
+      if (shouldSplash) {
+        drawSplash(x, waterY);
+      }
+    }
+
+    function runDripAnimation() {
+      render();
+      if (state.drips.length) {
+        state.dripAnimationId = requestAnimationFrame(runDripAnimation);
+      }
+    }
+
+    function startSliderDrips() {
+      spawnSliderDrips();
+      cancelAnimationFrame(state.dripAnimationId);
+      runDripAnimation();
+    }
+
+    function drawSplash(x, y) {
+      const pulse = (Date.now() / 220) % 1;
+      ctx.save();
+      ctx.strokeStyle = "rgba(43, 157, 195, 0.72)";
+      ctx.fillStyle = "rgba(79, 181, 220, 0.72)";
+      ctx.lineWidth = 2;
+
+      for (let i = 0; i < 3; i += 1) {
+        const t = (pulse + i / 3) % 1;
+        ctx.globalAlpha = 1 - t;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 10 + 30 * t, 3 + 9 * t, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = 1;
+      [-1, 1].forEach(direction => {
+        ctx.beginPath();
+        ctx.arc(x + direction * 13, y - 3, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawWater(cx, waterY, waterRx, waterRy, tipY) {
+      ctx.save();
+      ctx.fillStyle = cssVar("--water");
+      ctx.strokeStyle = cssVar("--water-line");
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(cx - waterRx, waterY);
+      ctx.lineTo(cx, tipY);
+      ctx.lineTo(cx + waterRx, waterY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.ellipse(cx, waterY, waterRx, waterRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawMeasurements(cx, topY, tipY, topRx, topRy, waterY, waterRx, waterRy) {
+      ctx.save();
+      ctx.strokeStyle = "#3f4148";
+      ctx.fillStyle = "#3f4148";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      drawLine(cx, topY, cx, tipY);
+      drawLine(cx, waterY, cx, tipY);
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = cssVar("--accent");
+      ctx.lineWidth = 3;
+      drawLine(cx - waterRx, waterY, cx, waterY);
+      drawArrow(cx, tipY - 12, cx, waterY + 12);
+
+      ctx.font = "700 30px Georgia, serif";
+      ctx.fillStyle = "#3f4148";
+      ctx.fillText("r", cx - waterRx / 2 - 8, waterY - 14);
+      ctx.fillText("h", cx + 28, (waterY + tipY) / 2);
+      ctx.fillText("R = 5", cx - topRx - 86, topY + topRy + 70);
+      ctx.fillText("H = 10", cx + topRx + 18, (topY + tipY) / 2);
+
+      ctx.strokeStyle = "#777b84";
+      ctx.lineWidth = 2;
+      drawArrow(cx + topRx + 10, topY, cx + topRx + 10, tipY);
+      drawArrow(cx - topRx, topY, cx, topY);
+
+      ctx.fillStyle = cssVar("--accent");
+      ctx.beginPath();
+      ctx.arc(cx - waterRx, waterY, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLine(x1, y1, x2, y2) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function drawArrow(x1, y1, x2, y2) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      drawLine(x1, y1, x2, y2);
+      ctx.save();
+      ctx.translate(x2, y2);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-12, -6);
+      ctx.lineTo(-12, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function setHeight(value, drip = false) {
+      state.h = Math.max(0.5, Math.min(10, value));
+      heightSlider.value = state.h.toFixed(1);
+      if (drip) {
+        startSliderDrips();
+        return;
+      }
+      render();
+    }
+
+    function animate() {
+      if (!state.animating) return;
+      const currentVolume = volumeForHeight(state.h);
+      const nextVolume = Math.min(volumeForHeight(10), currentVolume + cone.dVdt * 0.08);
+      const nextHeight = Math.cbrt(12 * nextVolume / Math.PI);
+      setHeight(nextHeight >= 10 ? 0.5 : nextHeight);
+      render();
+      state.animationId = requestAnimationFrame(animate);
+    }
+
+    heightSlider.addEventListener("input", () => {
+      state.animating = false;
+      animateBtn.textContent = "Animate filling";
+      setHeight(Number(heightSlider.value), true);
+    });
+
+    targetBtn.addEventListener("click", () => {
+      state.animating = false;
+      animateBtn.textContent = "Animate filling";
+      setHeight(5);
+    });
+
+    animateBtn.addEventListener("click", () => {
+      state.animating = !state.animating;
+      animateBtn.textContent = state.animating ? "Pause animation" : "Animate filling";
+      if (state.animating) {
+        cancelAnimationFrame(state.animationId);
+        animate();
+      }
+    });
+
+    window.addEventListener("resize", resize);
+    resize();
+  </script>
+</body>
+</html>
